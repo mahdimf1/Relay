@@ -318,7 +318,7 @@ export function HostForm({ initial, onClose, onSaved }: Props) {
           )}
           {protocol === "rdp" && (
             <p style={{ color: "var(--muted)", margin: 0, fontSize: "0.75rem" }}>
-              Opens FreeRDP (`/d:domain`) on Linux or mstsc on Windows.
+              Opens an in-app RDP desktop (IronRDP). Domain is optional.
             </p>
           )}
           <div className="form-row">

@@ -71,7 +71,8 @@ export const api = {
   listHosts: () => invoke<Host[]>("list_hosts"),
   upsertHost: (input: HostInput) => invoke<Host>("upsert_host", { input }),
   deleteHost: (id: string) => invoke<void>("delete_host", { id }),
-  connectSsh: (hostId: string) => invoke<SessionInfo>("connect_ssh", { hostId }),
+  connectSsh: (hostId: string, rdpQuality?: string) =>
+    invoke<SessionInfo>("connect_ssh", { hostId, rdpQuality: rdpQuality ?? null }),
   sshWrite: (sessionId: string, data: string) =>
     invoke<void>("ssh_write", { sessionId, data }),
   sshResize: (sessionId: string, cols: number, rows: number) =>
@@ -102,4 +103,17 @@ export const api = {
   googleLinked: () => invoke<boolean>("google_linked"),
   listListeningPorts: () => invoke<ListeningPort[]>("list_listening_ports"),
   scanHostPorts: (host: string) => invoke<number[]>("scan_host_ports", { host }),
+  rdpInput: (sessionId: string, event: RdpInputEvent) =>
+    invoke<void>("rdp_input", { sessionId, event }),
+  rdpSetQuality: (sessionId: string, quality: string) =>
+    invoke<void>("rdp_set_quality", { sessionId, quality }),
 };
+
+export type RdpInputEvent =
+  | { type: "mouseMove"; x: number; y: number }
+  | { type: "mouseDown"; button: number; x: number; y: number }
+  | { type: "mouseUp"; button: number; x: number; y: number }
+  | { type: "wheel"; x: number; y: number; deltaY: number }
+  | { type: "keyDown"; code: string; key: string }
+  | { type: "keyUp"; code: string; key: string }
+  | { type: "cad" };

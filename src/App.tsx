@@ -4,9 +4,11 @@ import { api, Host, SessionInfo } from "./lib/api";
 import { LockScreen } from "./components/LockScreen";
 import { HostForm } from "./components/HostForm";
 import { TerminalView } from "./components/TerminalView";
+import { RdpView } from "./components/RdpView";
 import { SftpBrowser } from "./components/SftpBrowser";
 import { SyncPanel } from "./components/SyncPanel";
 import { SettingsPanel } from "./components/SettingsPanel";
+import { loadRdpPrefs } from "./lib/rdpPrefs";
 
 type Panel = "terminal" | "sftp";
 
@@ -72,11 +74,9 @@ export default function App() {
     setConnecting(true);
     setError("");
     try {
-      const session = await api.connectSsh(host.id);
-      if ((host.protocol ?? "ssh") === "rdp") {
-        // External RDP client launched; no in-app session tab.
-        return;
-      }
+      const quality =
+        (host.protocol ?? "ssh") === "rdp" ? loadRdpPrefs().quality : undefined;
+      const session = await api.connectSsh(host.id, quality);
       setSessions((prev) => [...prev, session]);
       setActiveSession(session.id);
       setPanel("terminal");
@@ -288,10 +288,12 @@ export default function App() {
                 className={`chip ${panel === "terminal" ? "active" : ""}`}
                 onClick={() => setPanel("terminal")}
               >
-                Terminal
+                {sessions.find((x) => x.id === activeSession)?.protocol === "rdp"
+                  ? "Desktop"
+                  : "Terminal"}
               </button>
-              {sessions.find((x) => x.id === activeSession)?.protocol !==
-                "telnet" && (
+              {sessions.find((x) => x.id === activeSession)?.protocol ===
+                "ssh" && (
                 <button
                   type="button"
                   className={`chip ${panel === "sftp" ? "active" : ""}`}
@@ -311,15 +313,20 @@ export default function App() {
                   flexDirection: "column",
                 }}
               >
-                <TerminalView
-                  sessionId={s.id}
-                  active={activeSession === s.id && panel === "terminal"}
-                />
+                {s.protocol === "rdp" ? (
+                  <RdpView
+                    sessionId={s.id}
+                    active={activeSession === s.id && panel === "terminal"}
+                  />
+                ) : (
+                  <TerminalView
+                    sessionId={s.id}
+                    active={activeSession === s.id && panel === "terminal"}
+                  />
+                )}
                 {activeSession === s.id &&
                   panel === "sftp" &&
-                  s.protocol !== "telnet" && (
-                  <SftpBrowser sessionId={s.id} />
-                )}
+                  s.protocol === "ssh" && <SftpBrowser sessionId={s.id} />}
               </div>
             ))}
           </div>

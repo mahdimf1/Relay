@@ -20,6 +20,7 @@ pub struct AppState {
     pub vault: Vault,
     pub sessions: SessionHub,
     pub telnet: telnet::TelnetHub,
+    pub rdp: rdp::RdpHub,
 }
 
 #[tauri::command]
@@ -99,19 +100,18 @@ async fn connect_ssh(
     app: tauri::AppHandle,
     state: State<'_, Arc<AppState>>,
     host_id: String,
+    rdp_quality: Option<String>,
 ) -> AppResult<SessionInfo> {
     let host = state.vault.get_host(&host_id)?;
     match host.protocol {
         Protocol::Ssh => state.sessions.connect(app, host).await,
         Protocol::Telnet => state.telnet.connect(app, host).await,
         Protocol::Rdp => {
-            rdp::launch(&host)?;
-            Ok(SessionInfo {
-                id: format!("rdp-{}", host.id),
-                host_id: host.id,
-                label: format!("rdp://{}:{}", host.host, host.port),
-                protocol: "rdp".into(),
-            })
+            let quality = rdp_quality
+                .as_deref()
+                .map(rdp::RdpQuality::parse)
+                .unwrap_or(rdp::RdpQuality::Medium);
+            state.rdp.connect(app, host, quality).await
         }
     }
 }
@@ -147,17 +147,38 @@ async fn ssh_resize(
 async fn ssh_disconnect(state: State<'_, Arc<AppState>>, session_id: String) -> AppResult<()> {
     if state.telnet.has(&session_id) {
         state.telnet.disconnect(&session_id).await
-    } else if session_id.starts_with("rdp-") {
-        Ok(())
+    } else if state.rdp.has(&session_id) {
+        state.rdp.disconnect(&session_id).await
     } else {
         state.sessions.disconnect(&session_id).await
     }
 }
 
 #[tauri::command]
+fn rdp_input(
+    state: State<'_, Arc<AppState>>,
+    session_id: String,
+    event: rdp::RdpInputMsg,
+) -> AppResult<()> {
+    state.rdp.input(&session_id, event)
+}
+
+#[tauri::command]
+fn rdp_set_quality(
+    state: State<'_, Arc<AppState>>,
+    session_id: String,
+    quality: String,
+) -> AppResult<()> {
+    state
+        .rdp
+        .set_quality(&session_id, rdp::RdpQuality::parse(&quality))
+}
+
+#[tauri::command]
 fn list_sessions(state: State<'_, Arc<AppState>>) -> Vec<SessionInfo> {
     let mut all = state.sessions.list();
     all.extend(state.telnet.list());
+    all.extend(state.rdp.list());
     all
 }
 
@@ -276,11 +297,15 @@ async fn scan_host_ports(host: String) -> AppResult<Vec<u16>> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    // ironrdp-tls / rustls need an explicit process-wide provider when features collide.
+    let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
+
     let vault = Vault::new().expect("vault init");
     let state = Arc::new(AppState {
         vault,
         sessions: SessionHub::new(),
         telnet: telnet::TelnetHub::new(),
+        rdp: rdp::RdpHub::new(),
     });
 
     tauri::Builder::default()
@@ -300,6 +325,8 @@ pub fn run() {
             ssh_write,
             ssh_resize,
             ssh_disconnect,
+            rdp_input,
+            rdp_set_quality,
             list_sessions,
             sftp_list,
             sftp_download,

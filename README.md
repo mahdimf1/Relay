@@ -1,10 +1,10 @@
 # Relay
 
-Modern cross-platform SSH / SFTP desktop client with an encrypted local vault and Google Drive backup.
+Modern cross-platform SSH / SFTP / Telnet / RDP desktop client with an encrypted local vault and Google Drive backup.
 
 ## Stack
 
-- **Tauri 2** + **Rust** (`russh`, `russh-sftp`, AES-GCM vault)
+- **Tauri 2** + **Rust** (`russh`, `russh-sftp`, IronRDP, AES-GCM vault)
 - **React** + **TypeScript** + **xterm.js**
 
 ## Prerequisites
@@ -56,10 +56,14 @@ npm run build:docker:linux
 
 Cross-building Windows from Linux is not supported for Tauri. Use one of:
 
-1. **GitHub Actions** (recommended): push a tag `v0.1.0` or run workflow **Release builds** → download `.exe` / `.msi` from the draft release  
+1. **GitHub Actions** (recommended): push a tag `v*` or run workflow **Release builds** → download `.exe` / `.msi` from the release  
 2. On a Windows PC: `npm install` then `npm run build:windows`
 
 Installers land under `src-tauri/target/release/bundle/` (or Actions artifacts).
+
+## RDP
+
+RDP sessions open **inside** Relay (IronRDP). Toolbar: full screen, scale/zoom, quality (low/medium/high), Ctrl+Alt+Del, Win key. Quality changes frame rate live; desktop resolution is chosen at connect time.
 
 ## Google Drive backup
 

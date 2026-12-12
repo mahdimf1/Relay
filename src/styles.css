@@ -345,6 +345,123 @@ textarea:focus {
   color: var(--amber);
 }
 
+.rdp-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  outline: none;
+  background: #05070a;
+}
+
+.rdp-wrap.rdp-fullscreen {
+  background: #000;
+}
+
+.rdp-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.55rem;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg-elevated) 88%, transparent);
+  flex-shrink: 0;
+}
+
+.rdp-toolbar button {
+  padding: 0.3rem 0.55rem;
+  font-size: 12px;
+}
+
+.rdp-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.rdp-tool select {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.25rem 0.35rem;
+  color: var(--text);
+  font-size: 12px;
+}
+
+.rdp-sep {
+  width: 1px;
+  height: 1.2rem;
+  background: var(--border);
+  margin: 0 0.2rem;
+}
+
+.rdp-meta {
+  margin-inline-start: auto;
+  color: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rdp-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  padding: 0.5rem;
+  outline: none;
+}
+
+.rdp-canvas {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #000;
+  cursor: default;
+  touch-action: none;
+  image-rendering: auto;
+}
+
+.rdp-canvas-fit {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.rdp-canvas-actual {
+  max-width: none;
+  max-height: none;
+  image-rendering: pixelated;
+}
+
+.rdp-canvas-stretch {
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}
+
+.rdp-status {
+  position: absolute;
+  z-index: 2;
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.4rem 0.75rem;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--bg-elevated) 90%, transparent);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 12px;
+  pointer-events: none;
+}
+
 .terminal-wrap {
   position: relative;
   flex: 1;

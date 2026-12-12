@@ -1,6 +1,6 @@
 [package]
 name = "relay"
-version = "0.1.1"
+version = "0.1.4"
 description = "Relay — modern SSH/SFTP desktop client"
 authors = ["Relay"]
 edition = "2021"
@@ -35,6 +35,12 @@ reqwest = { version = "0.12", features = ["json", "rustls-tls"], default-feature
 urlencoding = "2"
 parking_lot = "0.12"
 async-trait = "0.1"
+# IronRDP crates.io meta/blocking versions disagree on picky; pin the monorepo.
+ironrdp = { git = "https://github.com/Devolutions/IronRDP", features = ["connector", "session", "graphics", "input"] }
+ironrdp-tokio = { git = "https://github.com/Devolutions/IronRDP", features = ["reqwest"] }
+ironrdp-tls = { git = "https://github.com/Devolutions/IronRDP", features = ["rustls"] }
+ironrdp-input = { git = "https://github.com/Devolutions/IronRDP" }
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
 
 [profile.release]
 panic = "abort"
